@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import Anthropic from "@anthropic-ai/sdk";
+import { Redis } from "@upstash/redis";
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -9,6 +10,49 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+
+// ─────────────────────────────────────────
+// Redis キャッシュ（Upstash）
+// ─────────────────────────────────────────
+let redis = null;
+if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) {
+  redis = new Redis({
+    url: process.env.UPSTASH_REDIS_REST_URL,
+    token: process.env.UPSTASH_REDIS_REST_TOKEN,
+  });
+  console.log("✅ Redis cache enabled");
+} else {
+  console.log("⚠️ Redis not configured — caching disabled");
+}
+
+const CACHE_TTL = 60 * 60 * 24 * 30; // 30日
+
+/**
+ * 薬剤ペアのキャッシュキーを生成
+ * - 一般名を正規化してソート → A×B = B×A を保証
+ * - mode(public/pharmacist)も含める
+ */
+function makePairKey(genericNameA, genericNameB, mode) {
+  const sorted = [genericNameA, genericNameB].sort();
+  const normalized = sorted.map(n =>
+    n.toLowerCase().replace(/\s+/g, "").replace(/[・・]/g, "")
+  );
+  return `interaction:v1:${mode}:${normalized[0]}__${normalized[1]}`;
+}
+
+/**
+ * 3剤以上を全ペアに展開
+ * [A,B,C] → [[A,B],[A,C],[B,C]]
+ */
+function toPairs(drugs) {
+  const pairs = [];
+  for (let i = 0; i < drugs.length; i++) {
+    for (let j = i + 1; j < drugs.length; j++) {
+      pairs.push([drugs[i], drugs[j]]);
+    }
+  }
+  return pairs;
+}
 
 // ─────────────────────────────────────────
 // エージェント① 薬剤名正規化（共通）
@@ -383,7 +427,7 @@ const INTERACTION_PROMPT_PUBLIC = `あなたは薬や食べ物の飲み合わせ
 }
 
 - severity: contraindicated=危険な組み合わせ, major=要注意, moderate=注意, minor=軽い注意
-- onset: immediate=すぐに, delayed=時間が経ってから, unknown=不明
+- onset: immediate=すぐに, delayed=遅延, unknown=不明
 - 相互作用がない場合はinteractionsを空配列、risk_levelをnoneにする`;
 
 // ─────────────────────────────────────────
@@ -401,13 +445,19 @@ app.post("/api/check", async (req, res) => {
     : INTERACTION_PROMPT_PHARMACIST;
 
   try {
-    // ── Step 1: 正規化エージェント ──
+    // ── Step 1: 正規化エージェント（プロンプトキャッシュ適用）──
     console.log("[Agent1] 正規化開始:", drugs, "mode:", mode);
 
     const normalizeRes = await client.messages.create({
       model: "claude-haiku-4-5",
       max_tokens: 2048,
-      system: NORMALIZE_PROMPT,
+      system: [
+        {
+          type: "text",
+          text: NORMALIZE_PROMPT,
+          cache_control: { type: "ephemeral" }  // ← プロンプトキャッシュ：同一プロンプトの2回目以降は入力トークン90%割引
+        }
+      ],
       messages: [{
         role: "user",
         content: `以下を正規化してください：\n${drugs.map((d, i) => `${i + 1}. ${d}`).join("\n")}`
@@ -417,7 +467,13 @@ app.post("/api/check", async (req, res) => {
     const normalizeRaw = normalizeRes.content.map(c => c.text || "").join("");
     const normalizeData = JSON.parse(normalizeRaw.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim());
 
-    console.log("[Agent1] 正規化完了:", normalizeData.drugs.length, "件");
+    // プロンプトキャッシュのヒット状況をログ
+    const usage = normalizeRes.usage;
+    if (usage?.cache_read_input_tokens > 0) {
+      console.log(`[Agent1] 正規化完了: ${normalizeData.drugs.length}件 [Cache HIT: ${usage.cache_read_input_tokens} tokens節約]`);
+    } else {
+      console.log(`[Agent1] 正規化完了: ${normalizeData.drugs.length}件 [Cache MISS: プロンプトキャッシュ登録済み]`);
+    }
 
     if (normalizeData.drugs.length < 2) {
       return res.status(400).json({
@@ -426,45 +482,111 @@ app.post("/api/check", async (req, res) => {
       });
     }
 
-    // ── Step 2: 相互作用チェックエージェント ──
-    const drugList = normalizeData.drugs.map(d =>
-      `${d.generic_name_ja}（${d.generic_name_en}）[${d.drug_class}]`
-    ).join("\n");
+    // ── Step 2: Redisキャッシュチェック（ペアごと）──
+    const normalizedDrugs = normalizeData.drugs;
+    const pairs = toPairs(normalizedDrugs);
+    let cachedResults = [];
+    let uncachedPairs = [];
 
-    console.log("[Agent2] 相互作用チェック開始 mode:", mode);
-
-    const interactionRes = await client.messages.create({
-      model: "claude-haiku-4-5",
-      max_tokens: 6144,
-      system: interactionPrompt,
-      messages: [{
-        role: "user",
-        content: `以下の飲み合わせをチェックしてください：\n${drugList}`
-      }]
-    });
-
-    const interactionRaw = interactionRes.content.map(c => c.text || "").join("");
-    let interactionData;
-    try {
-      interactionData = JSON.parse(interactionRaw.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim());
-    } catch (parseErr) {
-      console.error("[Agent2] JSON parse失敗 stop_reason:", interactionRes.stop_reason);
-      console.error("[Agent2] 生レスポンス末尾200文字:", interactionRaw.slice(-200));
-      if (interactionRes.stop_reason === "max_tokens") {
-        return res.status(500).json({
-          error: "応答が長すぎて出力が途中で切れました。薬剤の数を減らすか、しばらくしてから再度お試しください。"
-        });
+    if (redis && pairs.length > 0) {
+      for (const [drugA, drugB] of pairs) {
+        const key = makePairKey(drugA.generic_name_ja, drugB.generic_name_ja, mode || "pharmacist");
+        const cached = await redis.get(key);
+        if (cached) {
+          console.log(`[Cache HIT] ${drugA.generic_name_ja} × ${drugB.generic_name_ja}`);
+          cachedResults.push(...(cached.interactions || []));
+        } else {
+          console.log(`[Cache MISS] ${drugA.generic_name_ja} × ${drugB.generic_name_ja}`);
+          uncachedPairs.push([drugA, drugB]);
+        }
       }
-      throw parseErr;
+    } else {
+      uncachedPairs = pairs;
     }
 
-    console.log("[Agent2] チェック完了:", interactionData.interactions?.length, "件");
+    // ── Step 3: 未キャッシュペアのみ相互作用チェックエージェント呼び出し ──
+    let interactionData = { interactions: [], summary: "", risk_level: "none", recommendations: [], monitoring: [] };
+
+    if (uncachedPairs.length > 0) {
+      // 未キャッシュの薬剤セットだけをAIに渡す
+      const uncachedDrugNames = new Set();
+      uncachedPairs.forEach(([a, b]) => {
+        uncachedDrugNames.add(a.generic_name_ja);
+        uncachedDrugNames.add(b.generic_name_ja);
+      });
+
+      const drugList = normalizedDrugs
+        .filter(d => uncachedDrugNames.has(d.generic_name_ja))
+        .map(d => `${d.generic_name_ja}（${d.generic_name_en}）[${d.drug_class}]`)
+        .join("\n");
+
+      console.log("[Agent2] 相互作用チェック開始 mode:", mode, "対象:", uncachedDrugNames.size, "剤");
+
+      const interactionRes = await client.messages.create({
+        model: "claude-haiku-4-5",
+        max_tokens: 6144,
+        system: interactionPrompt,
+        messages: [{
+          role: "user",
+          content: `以下の飲み合わせをチェックしてください：\n${drugList}`
+        }]
+      });
+
+      const interactionRaw = interactionRes.content.map(c => c.text || "").join("");
+      let freshData;
+      try {
+        freshData = JSON.parse(interactionRaw.replace(/```json\s*/g, "").replace(/```\s*/g, "").trim());
+      } catch (parseErr) {
+        console.error("[Agent2] JSON parse失敗 stop_reason:", interactionRes.stop_reason);
+        console.error("[Agent2] 生レスポンス末尾200文字:", interactionRaw.slice(-200));
+        if (interactionRes.stop_reason === "max_tokens") {
+          return res.status(500).json({
+            error: "応答が長すぎて出力が途中で切れました。薬剤の数を減らすか、しばらくしてから再度お試しください。"
+          });
+        }
+        throw parseErr;
+      }
+
+      console.log("[Agent2] チェック完了:", freshData.interactions?.length, "件");
+
+      // ── Step 4: 結果をペアごとにRedisへキャッシュ保存 ──
+      if (redis && freshData.interactions) {
+        for (const [drugA, drugB] of uncachedPairs) {
+          const key = makePairKey(drugA.generic_name_ja, drugB.generic_name_ja, mode || "pharmacist");
+          // このペアに関連するinteractionsだけ抽出
+          const pairInteractions = freshData.interactions.filter(i => {
+            const a = i.drug_a?.toLowerCase().replace(/\s+/g, "");
+            const b = i.drug_b?.toLowerCase().replace(/\s+/g, "");
+            const nameA = drugA.generic_name_ja.toLowerCase().replace(/\s+/g, "");
+            const nameB = drugB.generic_name_ja.toLowerCase().replace(/\s+/g, "");
+            return (a?.includes(nameA) || nameA?.includes(a)) &&
+                   (b?.includes(nameB) || nameB?.includes(b)) ||
+                   (a?.includes(nameB) || nameB?.includes(a)) &&
+                   (b?.includes(nameA) || nameA?.includes(b));
+          });
+          await redis.set(key, { interactions: pairInteractions }, { ex: CACHE_TTL });
+          console.log(`[Cache SET] ${drugA.generic_name_ja} × ${drugB.generic_name_ja} (${pairInteractions.length}件)`);
+        }
+      }
+
+      interactionData = freshData;
+    } else {
+      // 全ペアキャッシュヒット
+      console.log("[Cache] 全ペアキャッシュHIT — API呼び出しスキップ");
+    }
+
+    // キャッシュ結果とAPI結果をマージ
+    const allInteractions = [...cachedResults, ...(interactionData.interactions || [])];
 
     res.json({
       normalized: normalizeData.drugs,
       unrecognized: normalizeData.unrecognized || [],
       mode: mode || "pharmacist",
-      ...interactionData
+      interactions: allInteractions,
+      summary: interactionData.summary || "",
+      risk_level: interactionData.risk_level || (allInteractions.length > 0 ? "moderate" : "none"),
+      recommendations: interactionData.recommendations || [],
+      monitoring: interactionData.monitoring || [],
     });
 
   } catch (err) {
