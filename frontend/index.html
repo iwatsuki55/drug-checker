@@ -504,6 +504,19 @@ btnRun.addEventListener("click", async () => {
 
     loadingCard.style.display = "none";
     lastResultData = data;
+
+    // GA4カスタムイベント：検索された薬剤の組み合わせを記録
+    if (typeof gtag === "function") {
+      // 薬剤名リスト（正規化後の名前があればそちらを使う）
+      const normalizedNames = (data.normalized?.map(d => d.generic_name_ja || d.brand_name_ja) || valid).slice(0, 10);
+      gtag("event", "drug_check", {
+        drug_count: normalizedNames.length,
+        drug_names: normalizedNames.join(" × "),
+        risk_level: data.risk_level || "unknown",
+        mode: currentMode
+      });
+    }
+
     renderResult(data);
   } catch(e) {
     loadingCard.style.display = "none";
