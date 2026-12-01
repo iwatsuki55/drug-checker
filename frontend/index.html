@@ -652,6 +652,9 @@ function renderResult(data) {
     display:flex; align-items:center; justify-content:center; gap:8px;
   ">📄 この結果をPDFで保存する</button>`;
 
+  // ── 関連コラム ──
+  html += relatedColumns(data);
+
   // ── 広告②：薬ケース（常時表示） ──
   html += adBlock("💊 お薬の管理・飲み忘れ防止に", [
     { href:"https://rpx.a8.net/svt/ejp?a8mat=4B1BLJ+4784FM+2HOM+BWGDT&rakuten=y&a8ejpredirect=https%3A%2F%2Fhb.afl.rakuten.co.jp%2Fhgc%2Fg00qlaf4.2bo11620.g00qlaf4.2bo129f8%2Fa26040297369_4B1BLJ_4784FM_2HOM_BWGDT%3Fpc%3Dhttps%253A%252F%252Fitem.rakuten.co.jp%252Fkirara-pla%252F10001220%252F%26m%3Dhttp%253A%252F%252Fm.rakuten.co.jp%252Fkirara-pla%252Fi%252F10001220%252F%26rafcid%3Dwsc_i_is_33f72da33714639c415e592c9633ecd7", img:"https://thumbnail.image.rakuten.co.jp/@0_mall/kirara-pla/cabinet/syuunou/kusuri/imgrc0107433596.jpg?_ex=64x64", name:"週間くすりケース（シール付き・介護対応）", price:"4,000円" },
@@ -672,6 +675,101 @@ function renderResult(data) {
   resultArea.style.display = "block";
   resultArea.className = "fade-up";
   resultArea.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// ── 関連コラム表示 ──
+const COLUMN_DB = [
+  {
+    url: "../articles/aspirin-truth.html",
+    title: "バイアスピリンは本当に必要？ASPREE試験が示したがんリスクの真実",
+    tag: "バイアスピリン × がんリスク",
+    keywords: ["アスピリン","バイアスピリン","aspirin","血小板凝集抑制","抗血小板"],
+    classes: ["抗血小板薬","NSAIDs","サリチル酸"]
+  },
+  {
+    url: "../articles/glucosamine-chondroitin-truth.html",
+    title: "グルコサミン・コンドロイチンは本当に効くのか｜大規模試験が示す現実",
+    tag: "高齢者サプリ × 薬",
+    keywords: ["グルコサミン","コンドロイチン","glucosamine","chondroitin"],
+    classes: ["サプリメント","関節"]
+  },
+  {
+    url: "../articles/folk-remedy-medicine.html",
+    title: "民間療法・健康食品と薬の飲み合わせ｜青汁・ニンニク・生姜・納豆の真実",
+    tag: "民間療法 × 薬",
+    keywords: ["納豆","青汁","ニンニク","生姜","セントジョーンズワート","グレープフルーツ","イチョウ","ジンクス"],
+    classes: ["健康食品","植物性サプリ"]
+  },
+  {
+    url: "../articles/supplement-medicine.html",
+    title: "プロテイン・BCAA・筋トレサプリと薬の飲み合わせ｜腎臓・血圧への影響を解説",
+    tag: "筋トレサプリ × 薬",
+    keywords: ["プロテイン","BCAA","クレアチン","シトルリン","アルギニン","ホエイ","protein"],
+    classes: ["アミノ酸","タンパク質"]
+  },
+  {
+    url: "../articles/energy-drink-medicine.html",
+    title: "エナジードリンクと薬の飲み合わせ｜カフェインが引き起こす薬物相互作用",
+    tag: "エナジードリンク × 薬",
+    keywords: ["カフェイン","エナジードリンク","caffeine","モンスター","レッドブル","ZONe"],
+    classes: ["カフェイン","キサンチン"]
+  },
+  {
+    url: "../articles/otc-combination-risk.html",
+    title: "市販薬（OTC）同士の危険な飲み合わせ｜スイッチOTC時代の落とし穴",
+    tag: "市販薬 × 市販薬",
+    keywords: ["ロキソニン","ガスター","アレジオン","イブ","バファリン","OTC","市販薬","イブプロフェン","ロキソプロフェン","ファモチジン","フェキソフェナジン","ルパフィン"],
+    classes: ["非ステロイド性抗炎症薬","NSAIDs","H2ブロッカー","抗ヒスタミン"]
+  },
+  {
+    url: "../articles/diabetes-medicine-exercise.html",
+    title: "糖尿病薬と運動・筋トレの低血糖リスク｜薬の種類別に解説",
+    tag: "糖尿病 × 運動",
+    keywords: ["メトホルミン","SGLT2","インスリン","SU薬","DPP4","GLP-1","メトグルコ","ジャディアンス","フォシーガ","トルリシティ","オゼンピック","マンジャロ","糖尿病"],
+    classes: ["ビグアナイド","SGLT2阻害薬","インスリン","スルホニルウレア","DPP-4阻害薬","GLP-1受容体作動薬","糖尿病薬"]
+  }
+];
+
+function relatedColumns(data) {
+  // 検索された薬剤名・クラスを収集
+  const terms = [];
+  if (data.normalized) {
+    data.normalized.forEach(d => {
+      if (d.generic_name_ja) terms.push(d.generic_name_ja);
+      if (d.generic_name_en) terms.push(d.generic_name_en.toLowerCase());
+      if (d.drug_class) terms.push(d.drug_class);
+      if (d.input) terms.push(d.input);
+    });
+  }
+  const termStr = terms.join(" ").toLowerCase();
+
+  // マッチするコラムを探す（最大3件）
+  const matched = COLUMN_DB.filter(col => {
+    const kwMatch = col.keywords.some(kw => termStr.includes(kw.toLowerCase()));
+    const clMatch = col.classes.some(cl => termStr.includes(cl.toLowerCase()));
+    return kwMatch || clMatch;
+  }).slice(0, 3);
+
+  // マッチがなければ全コラムからランダム2件
+  const shown = matched.length > 0 ? matched : COLUMN_DB.sort(() => Math.random() - 0.5).slice(0, 2);
+
+  let html = `<div style="margin:24px 0 8px;padding:18px;background:#fff;border:1px solid #D8E8E4;border-radius:14px;">
+    <div style="font-size:11px;color:#1D9E75;font-weight:700;letter-spacing:0.08em;margin-bottom:14px;display:flex;align-items:center;gap:6px;">
+      <span style="width:3px;height:11px;background:#1D9E75;border-radius:2px;display:inline-block;flex-shrink:0;"></span>
+      📖 関連コラム
+    </div>`;
+
+  shown.forEach(col => {
+    html += `<a href="${col.url}" style="display:block;padding:12px 14px;border:1px solid #E8F3EF;border-radius:10px;text-decoration:none;color:#1C2B2A;margin-bottom:10px;background:#F7FBF9;transition:border-color 0.15s;" onmouseover="this.style.borderColor='#1D9E75'" onmouseout="this.style.borderColor='#E8F3EF'">
+      <div style="font-size:10px;color:#1D9E75;font-weight:700;margin-bottom:4px;">${col.tag}</div>
+      <div style="font-size:13px;font-weight:600;line-height:1.5;">${col.title}</div>
+    </a>`;
+  });
+
+  html += `<a href="../articles/index.html" style="display:block;text-align:center;padding:9px;font-size:12px;color:#1D9E75;font-weight:700;text-decoration:none;border:1px dashed #B0D8C8;border-radius:8px;margin-top:4px;">すべてのコラムを見る →</a>
+  </div>`;
+
+  return html;
 }
 
 // ── 広告ブロック生成ヘルパー（改善版）──
