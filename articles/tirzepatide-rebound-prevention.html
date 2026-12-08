@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7207111507799352" crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-53N27QJX6D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-53N27QJX6D');
+</script>
+<title>GLP-1薬をやめた後のリバウンドをどう防ぐか——SURMOUNT-4試験と筋肉ロスの関係 | くすり飲み合わせナビ</title>
+<meta name="description" content="チルゼパチド（マンジャロ）・セマグルチドを中止すると、失った体重の多くがリバウンドする。SURMOUNT-4試験（JAMA 2024）とSTEP 1延長試験のデータを基に、筋肉ロスがリバウンドを加速する仕組みと、筋トレ・食事による対策を製薬出身者が解説。">
+<meta property="og:title" content="GLP-1薬をやめた後のリバウンドをどう防ぐか——SURMOUNT-4試験と筋肉ロスの関係">
+<meta property="og:type" content="article">
+<meta property="og:description" content="チルゼパチド中止後、体重の約14.8%がリバウンド。筋肉ロスが基礎代謝を下げてリバウンドを加速する仕組みと対策をデータで解説。">
+<link rel="canonical" href="https://iwatsuki55.github.io/drug-checker/articles/tirzepatide-rebound-prevention.html">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F0F4F8; --surface: #FFFFFF; --border: #D8E8E4;
+    --text: #1C2B2A; --muted: #6B8E8A;
+    --teal: #1D9E75; --teal-light: #E1F5EE;
+    --blue: #185FA5; --blue-light: #E8F0FB;
+    --red: #C83030; --red-light: #FEE8E8;
+    --orange: #BA7517; --orange-light: #FEF3E2;
+    --purple: #7C3AED; --purple-light: #F3EEFF;
+    --font: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1A18; --surface: #142218; --border: #243D34;
+      --text: #D8EDE6; --muted: #7AA898;
+      --teal: #24B587; --teal-light: #0C2820;
+      --blue: #4A80C8; --blue-light: #0A1E38;
+      --red: #E05050; --red-light: #2A0E0E;
+      --orange: #D48C30; --orange-light: #2A1C06;
+      --purple: #A070F0; --purple-light: #1A1030;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1A18; --surface: #142218; --border: #243D34;
+    --text: #D8EDE6; --muted: #7AA898;
+    --teal: #24B587; --teal-light: #0C2820;
+    --blue: #4A80C8; --blue-light: #0A1E38;
+    --red: #E05050; --red-light: #2A0E0E;
+    --orange: #D48C30; --orange-light: #2A1C06;
+    --purple: #A070F0; --purple-light: #1A1030;
+    color-scheme: dark;
+  }
+
+  body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.8; }
+  a { color: var(--teal); }
+
+  /* ヘッダー */
+  .site-header { background: var(--surface); border-bottom: 2px solid var(--teal); padding: 12px 20px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 22px; font-weight: 700; color: var(--teal); background: var(--teal-light); border-radius: 8px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; text-decoration: none; flex-shrink: 0; }
+  .site-name { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .site-name span { display: block; font-size: 11px; color: var(--muted); font-weight: 400; }
+  .header-nav { margin-left: auto; display: flex; gap: 16px; font-size: 12px; }
+  .header-nav a { color: var(--muted); text-decoration: none; }
+  .header-nav a:hover { color: var(--teal); }
+
+  /* パンくず */
+  .breadcrumb { font-size: 12px; color: var(--muted); padding: 10px 20px; max-width: 800px; margin: 0 auto; }
+  .breadcrumb a { color: var(--muted); text-decoration: none; }
+
+  /* メインレイアウト */
+  .article-wrap { max-width: 800px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* ヒーロー */
+  .article-hero { background: var(--surface); border-radius: 16px; padding: 32px 28px 24px; margin-bottom: 24px; border: 1px solid var(--border); }
+  .article-tag { display: inline-block; font-size: 11px; font-weight: 700; color: var(--teal); background: var(--teal-light); padding: 3px 12px; border-radius: 20px; margin-bottom: 14px; }
+  .article-title { font-size: clamp(18px, 4vw, 24px); font-weight: 700; line-height: 1.5; margin-bottom: 16px; }
+  .article-meta { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 12px; }
+
+  /* まとめボックス */
+  .summary-box { background: var(--teal-light); border-left: 4px solid var(--teal); border-radius: 8px; padding: 20px 24px; margin-bottom: 28px; }
+  .summary-box h3 { font-size: 14px; font-weight: 700; color: var(--teal); margin-bottom: 12px; }
+  .summary-box ul { padding-left: 20px; }
+  .summary-box li { margin-bottom: 8px; font-size: 14px; line-height: 1.7; }
+
+  /* セクション */
+  h2 { font-size: 18px; font-weight: 700; margin: 32px 0 14px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+  h3 { font-size: 15px; font-weight: 700; margin: 20px 0 10px; color: var(--teal); }
+  p { margin-bottom: 14px; }
+
+  /* エビデンスボックス */
+  .evidence-box { background: var(--blue-light); border: 1px solid var(--blue); border-radius: 10px; padding: 18px 20px; margin: 16px 0; }
+  .evidence-box .label { font-size: 11px; font-weight: 700; color: var(--blue); margin-bottom: 10px; }
+  .caution-box { background: var(--red-light); border: 1px solid var(--red); border-radius: 10px; padding: 18px 20px; margin: 16px 0; }
+  .caution-box .label { font-size: 11px; font-weight: 700; color: var(--red); margin-bottom: 10px; }
+  .info-box { background: var(--orange-light); border: 1px solid var(--orange); border-radius: 10px; padding: 18px 20px; margin: 16px 0; }
+  .info-box .label { font-size: 11px; font-weight: 700; color: var(--orange); margin-bottom: 10px; }
+  .action-box { background: var(--teal-light); border: 1px solid var(--teal); border-radius: 10px; padding: 18px 20px; margin: 16px 0; }
+  .action-box .label { font-size: 11px; font-weight: 700; color: var(--teal); margin-bottom: 10px; }
+
+  /* 判定ラベル */
+  .verdict { display: inline-block; font-size: 13px; font-weight: 700; padding: 6px 16px; border-radius: 6px; margin: 8px 0 16px; }
+  .verdict-strong { background: var(--teal); color: #fff; }
+  .verdict-weak { background: var(--orange-light); color: var(--orange); border: 1px solid var(--orange); }
+  .verdict-negative { background: var(--red-light); color: var(--red); border: 1px solid var(--red); }
+
+  /* データテーブル */
+  .data-table-wrap { overflow-x: auto; margin: 16px 0; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { background: var(--teal); color: #fff; padding: 10px 14px; text-align: left; white-space: nowrap; }
+  .data-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .data-table tr:nth-child(even) { background: var(--teal-light); }
+  .data-table .highlight { font-weight: 700; color: var(--teal); }
+  .data-table .negative { font-weight: 700; color: var(--red); }
+
+  /* 比較グリッド */
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+  @media (max-width: 500px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-card { border-radius: 10px; padding: 16px; border: 1px solid var(--border); }
+  .compare-card.bad { background: var(--red-light); border-color: var(--red); }
+  .compare-card.good { background: var(--teal-light); border-color: var(--teal); }
+  .compare-card .label { font-size: 11px; font-weight: 700; margin-bottom: 8px; }
+  .compare-card.bad .label { color: var(--red); }
+  .compare-card.good .label { color: var(--teal); }
+
+  /* 関連記事 */
+  .related-articles { margin-top: 40px; border-top: 2px solid var(--border); padding-top: 24px; }
+  .related-articles h3 { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--text); }
+  .related-link { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; text-decoration: none; color: var(--text); transition: border-color 0.15s; }
+  .related-link:hover { border-color: var(--teal); }
+  .related-link .tag { font-size: 11px; color: var(--teal); font-weight: 700; display: block; margin-bottom: 4px; }
+  .related-link .title { font-size: 14px; font-weight: 700; line-height: 1.4; }
+
+  /* フッター */
+  .site-footer { background: var(--surface); border-top: 1px solid var(--border); padding: 32px 20px; text-align: center; font-size: 12px; color: var(--muted); margin-top: 60px; }
+  .footer-links { display: flex; justify-content: center; gap: 20px; margin-bottom: 16px; flex-wrap: wrap; }
+  .footer-links a { color: var(--muted); text-decoration: none; }
+
+  /* CTAボタン */
+  .cta-btn { display: inline-block; background: var(--teal); color: #fff; font-weight: 700; padding: 12px 28px; border-radius: 8px; text-decoration: none; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a href="../frontend/index.html" class="logo">薬</a>
+  <div class="site-name">くすり飲み合わせナビ<span>飲み合わせを無料チェック</span></div>
+  <nav class="header-nav">
+    <a href="../frontend/index.html">チェック</a>
+    <a href="index.html">コラム</a>
+    <a href="../about.html">サイトについて</a>
+  </nav>
+</header>
+
+<div class="breadcrumb">
+  <a href="../frontend/index.html">トップ</a> &rsaquo; <a href="index.html">コラム</a> &rsaquo; GLP-1薬中止後のリバウンド対策
+</div>
+
+<div class="article-wrap">
+
+  <!-- ヒーロー -->
+  <div class="article-hero">
+    <span class="article-tag">🔄 GLP-1薬 × 中止後リバウンド対策</span>
+    <h1 class="article-title">GLP-1薬をやめた後のリバウンドをどう防ぐか——SURMOUNT-4試験と筋肉ロスの関係</h1>
+    <div class="article-meta">
+      <span>2027年1月掲載</span>
+      <span>出典：JAMA 2024（SURMOUNT-4試験）・Diabetes Obes Metab 2022（STEP 1延長）・Nature Medicine 2026（T-REx試験）</span>
+    </div>
+  </div>
+
+  <!-- まとめ -->
+  <div class="summary-box">
+    <h3>📌 この記事の3つのポイント</h3>
+    <ul>
+      <li>チルゼパチドを中止すると、1年間で体重が<strong>約14.8%リバウンド</strong>する（SURMOUNT-4試験、JAMA 2024）</li>
+      <li>GLP-1薬で失った筋肉が<strong>基礎代謝を低下</strong>させ、リバウンドをさらに加速する悪循環がある</li>
+      <li>中止前から始める<strong>筋トレと十分なたんぱく質摂取</strong>が、リバウンドを抑える最も現実的な手段</li>
+    </ul>
+  </div>
+
+  <!-- 注意書き -->
+  <div class="caution-box">
+    <div class="label">⚠️ この記事の対象と立ち位置</div>
+    <p style="font-size:14px;margin-bottom:0;">この記事は、<strong>医師の処方でチルゼパチドまたはセマグルチドを使用中・使用経験のある方</strong>が、中止後のリバウンクを科学的に理解し、主治医と相談するための情報を提供します。自己判断での中止・継続は推奨しません。薬の中止判断は必ず主治医に相談してください。</p>
+  </div>
+
+  <h2>なぜGLP-1薬をやめると太り戻すのか</h2>
+
+  <p>GLP-1（グルカゴン様ペプチド-1）受容体作動薬は、脳の食欲中枢に作用して食欲を抑え、胃の排出を遅らせることで食事量を減らします。チルゼパチド（マンジャロ・ゼップバウンド）はさらにGIP受容体にも作用する「デュアルアゴニスト」で、より強力な体重減少効果を持ちます。</p>
+
+  <p>しかし、この薬の作用は<strong>飲み続けている間だけ</strong>有効です。中止すると：</p>
+
+  <div class="compare-grid">
+    <div class="compare-card bad">
+      <div class="label">❌ 中止後に起きること</div>
+      <ul style="font-size:13px;padding-left:18px;line-height:2;">
+        <li>食欲抑制効果が消える</li>
+        <li>食事量が元に戻る</li>
+        <li>胃の排出速度が元に戻る</li>
+        <li>体重設定点（セットポイント）が元に引き戻される</li>
+      </ul>
+    </div>
+    <div class="compare-card good">
+      <div class="label">✅ 中止後も残せるもの</div>
+      <ul style="font-size:13px;padding-left:18px;line-height:2;">
+        <li>筋トレで作った筋肉量</li>
+        <li>食習慣の変化（意識的な努力が必要）</li>
+        <li>改善した血糖・血圧などの指標（維持できれば）</li>
+        <li>運動習慣</li>
+      </ul>
+    </div>
+  </div>
+
+  <p>つまり、薬は「体重を落とす手段」ではあっても、「体重を維持する仕組み」を体に組み込む薬ではありません。中止後に何も変わっていなければ、体は元の状態に戻ろうとします。</p>
+
+  <h2>SURMOUNT-4試験——チルゼパチド中止後のデータ</h2>
+
+  <div class="evidence-box">
+    <div class="label">📄 エビデンスレベル：ランダム化比較試験（JAMA 2024）</div>
+    <p>Aronne LJ らの SURMOUNT-4 試験（JAMA 2024;331(1):38-48）は、チルゼパチドの「維持療法」の効果を検証したRCTです。</p>
+  </div>
+
+  <h3>試験デザイン</h3>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <tr><th>項目</th><th>内容</th></tr>
+      <tr><td>対象</td><td>BMI≥30（または≥27＋合併症）の肥満症患者（2型糖尿病を除く）</td></tr>
+      <tr><td>導入期</td><td>36週間のオープンラベルtirzepatide（最大15mg/週）</td></tr>
+      <tr><td>ランダム化</td><td>導入後、tirzepatide継続 vs プラセボ（偽薬）に1:1で振り分け</td></tr>
+      <tr><td>追跡期間</td><td>さらに52週間</td></tr>
+      <tr><td>主要評価項目</td><td>ランダム化後52週での体重変化率</td></tr>
+    </table>
+  </div>
+
+  <h3>主要結果</h3>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <tr><th>指標</th><th>継続群（tirzepatide）</th><th>中止群（プラセボ）</th><th>差</th></tr>
+      <tr>
+        <td>52週での体重変化率</td>
+        <td class="highlight">−5.5%（さらに減少）</td>
+        <td class="negative">+14.8%（リバウンド）</td>
+        <td class="highlight">20.3%の差</td>
+      </tr>
+      <tr>
+        <td>絶対体重変化（kg）</td>
+        <td class="highlight">約−5〜6kg</td>
+        <td class="negative">約+13〜15kg</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>心代謝指標（血圧・血糖等）</td>
+        <td class="highlight">改善継続</td>
+        <td class="negative">元に戻る傾向</td>
+        <td>—</td>
+      </tr>
+    </table>
+  </div>
+
+  <span class="verdict verdict-negative">⚠ チルゼパチドを中止すると、1年で体重が約14.8%リバウンドする——心代謝の改善も失われる</span>
+
+  <p>重要なのは、中止群のリバウンドが急速に始まった点です。試験データでは、ランダム化後の早い段階から体重が上昇に転じており、「しばらくは維持できる」という楽観的な期待は支持されませんでした。</p>
+
+  <h2>セマグルチドでも同じことが起きる——STEP 1延長試験</h2>
+
+  <div class="evidence-box">
+    <div class="label">📄 エビデンスレベル：ランダム化比較試験延長（Diabetes Obes Metab 2022）</div>
+    <p>Wilding JPH らのSTEP 1延長試験（Diabetes Obes Metab 2022;24(8):1553-1564）は、セマグルチド（ウゴービ）68週投与後の中止試験です。</p>
+  </div>
+
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <tr><th>指標</th><th>結果</th></tr>
+      <tr><td>68週投与中の最大体重減少</td><td class="negative">平均−15.3%</td></tr>
+      <tr><td>中止後1年でのリバウンド量</td><td class="negative">+11.6kg（失った体重の約2/3が戻る）</td></tr>
+      <tr><td>中止後1年の正味体重変化</td><td class="negative">ベースラインから−5.6%のみ残存</td></tr>
+    </table>
+  </div>
+
+  <p>チルゼパチドはセマグルチドより体重減少効果が大きいため、絶対量でのリバウンクも大きくなる可能性があります。GLP-1薬全般に共通する問題として理解する必要があります。</p>
+
+  <h2>筋肉ロスがリバウンドを加速する——見落とされがちな悪循環</h2>
+
+  <p>GLP-1薬のリバウンクがなぜ大きいのか、単に「食欲が戻るから」だけでは説明しきれない部分があります。<strong>筋肉ロスによる基礎代謝の低下</strong>が、リバウンドをさらに加速させると考えられています。</p>
+
+  <div class="info-box">
+    <div class="label">🔬 T-REx試験（Nature Medicine 2026）から分かること</div>
+    <p>チルゼパチド単独投与群では、40週間で<strong>除脂肪体重が平均4.67kg失われました</strong>（Green DJ et al., Nature Medicine 2026）。</p>
+    <p style="margin-top:10px;">筋肉1kgあたりの基礎代謝への貢献は約13kcal/日と推定されており、4.67kgの筋肉ロスは<strong>1日約60kcal分の基礎代謝低下</strong>に相当します。</p>
+    <p style="margin-top:10px;">1ヵ月あたり約1,800kcalの差。薬をやめて食欲が戻ったとき、基礎代謝が低いままでは以前と同じ食事量でも太りやすい体になっています。</p>
+  </div>
+
+  <h3>リバウンドの悪循環</h3>
+  <div class="data-table-wrap">
+    <table class="data-table">
+      <tr><th>段階</th><th>何が起きるか</th></tr>
+      <tr><td>①　薬の効果中</td><td>体重減少。ただし脂肪だけでなく筋肉も一緒に減る（筋トレなしの場合）</td></tr>
+      <tr><td>②　薬を中止</td><td>食欲抑制が消え、食事量が元に戻る</td></tr>
+      <tr><td>③　基礎代謝低下</td><td>失った筋肉分だけ消費カロリーが減っている</td></tr>
+      <tr><td>④　リバウンド加速</td><td>食べる量は同じでも、使えるカロリーが少ないため体重が急速に戻る</td></tr>
+      <tr><td>⑤　脂肪が優先的に戻る</td><td>リバウンドで戻るのは主に脂肪。筋肉は自然には戻りにくい</td></tr>
+    </table>
+  </div>
+
+  <span class="verdict verdict-negative">⚠ 筋トレなしでGLP-1薬を使うと、やめた後の体は「筋肉が少なく脂肪が戻りやすい体」になっている</span>
+
+  <h2>筋トレがリバウンクの防波堤になる理由</h2>
+
+  <p>T-REx試験では、週3回のレジスタンストレーニングを加えたグループでは除脂肪体重の減少が<strong>+1.09kg抑制</strong>され（97.5%CI 0.43–1.75、補正p&lt;0.001）、筋力は明確に向上しました。</p>
+
+  <p>この違いは薬の使用中だけでなく、中止後の代謝状態にも影響します：</p>
+
+  <div class="action-box">
+    <div class="label">💪 筋トレがリバウンド対策になるメカニズム</div>
+    <ul style="padding-left:20px;font-size:14px;line-height:2.2;">
+      <li><strong>基礎代謝の維持：</strong>筋肉量を保つことで、中止後も消費カロリーが下がりにくい</li>
+      <li><strong>インスリン感受性の向上：</strong>筋肉は糖を取り込む主要臓器。筋量が多いほど血糖コントロールが安定する</li>
+      <li><strong>食後の血糖スパイク抑制：</strong>食後の軽い運動（ウォーキング等）が食後高血糖を緩和する</li>
+      <li><strong>精神的な効果：</strong>運動習慣が食欲・ストレス食いのコントロールを助ける</li>
+    </ul>
+  </div>
+
+  <p>重要なのは、<strong>薬をやめてから始めるのでは遅い</strong>という点です。T-REx試験でも筋肉の変化は薬の投与開始と同時に起きています。理想は<strong>薬を使っている間から筋トレを習慣化</strong>し、中止時に筋肉量を最大限に保った状態で臨むことです。</p>
+
+  <h2>たんぱく質摂取量——もう一つの鍵</h2>
+
+  <p>GLP-1薬は強力な食欲抑制効果を持つため、食事量が大幅に減ります。食事量が減ると、たんぱく質の摂取量も一緒に減る傾向があります。</p>
+
+  <div class="info-box">
+    <div class="label">📊 たんぱく質の目安量（現在の知見から）</div>
+    <p style="font-size:14px;margin-bottom:8px;">筋肉の維持・合成に必要なたんぱく質量は、体重1kgあたり<strong>1.2〜1.6g/日</strong>が一般的な推奨範囲です（ISSN, ESPEN等）。体重80kgの場合、96〜128g/日。</p>
+    <p style="font-size:14px;margin-bottom:0;">GLP-1薬による食欲抑制で食事量が減っているとき、この量を確保するには意識的な工夫が必要です。食事量が少なくても<strong>たんぱく質の密度を上げる</strong>（肉・魚・卵・大豆製品を優先する）ことが現実的な対策です。</p>
+  </div>
+
+  <div class="caution-box">
+    <div class="label">⚠️ 腎機能への配慮</div>
+    <p style="font-size:14px;margin-bottom:0;">高たんぱく質食は、慢性腎臓病（CKD）がある場合には腎負荷を増やす可能性があります。腎機能に不安がある方は、たんぱく質摂取量を増やす前に必ず主治医・管理栄養士に相談してください。</p>
+  </div>
+
+  <h2>主治医に相談すべきこと</h2>
+
+  <div class="action-box">
+    <div class="label">🏥 中止を考えるとき・中止後に主治医へ確認したいこと</div>
+    <ul style="padding-left:20px;font-size:14px;line-height:2.4;">
+      <li>中止のタイミングと、中止後の体重・血糖モニタリング計画</li>
+      <li>「いつから」「どのくらいの強度で」筋トレを始めるべきか</li>
+      <li>たんぱく質摂取量の目標（腎機能を考慮した上で）</li>
+      <li>中止後にリバウンドが著しい場合の再開・他の治療の選択肢</li>
+      <li>GLP-1薬以外の肥満症治療（行動療法・栄養指導等）の併用可否</li>
+    </ul>
+  </div>
+
+  <h2>試験の限界と注意点</h2>
+
+  <ul style="padding-left:20px;line-height:2.2;margin-bottom:16px;font-size:14px;">
+    <li><strong>SURMOUNT-4の対象は2型糖尿病を除く肥満症患者：</strong>2型糖尿病でマンジャロを使用している方への直接の適用には限界があります。ただし、リバウンドの生物学的メカニズムは共通すると考えられます。</li>
+    <li><strong>筋肉量・リバウンドの個人差が大きい：</strong>年齢・性別・もともとの筋肉量・運動歴によって、薬の効果も中止後の経過も大きく異なります。</li>
+    <li><strong>長期データの不足：</strong>GLP-1薬は比較的新しい薬です。5年・10年後のリバウンク率・筋肉量の変化についてはまだ十分なデータがありません。</li>
+    <li><strong>筋トレとの組み合わせデータは限られる：</strong>薬中止後に筋トレがリバウンドを抑制するかどうかを直接検証したRCTは、現時点では存在しません。生理学的な推論に基づく提案です。</li>
+  </ul>
+
+  <h2>参考文献</h2>
+
+  <ol style="padding-left:20px;font-size:13px;line-height:2.0;color:var(--muted);">
+    <li>Aronne LJ, et al. "Continued treatment with tirzepatide for maintenance of weight reduction in adults with obesity: the SURMOUNT-4 randomized clinical trial." <em>JAMA.</em> 2024;331(1):38-48. <a href="https://doi.org/10.1001/jama.2023.24945" target="_blank" rel="noopener">DOI:10.1001/jama.2023.24945</a></li>
+    <li>Wilding JPH, et al. "Weight regain and cardiometabolic effects after withdrawal of semaglutide: the STEP 1 trial extension." <em>Diabetes Obes Metab.</em> 2022;24(8):1553-1564. <a href="https://doi.org/10.1111/dom.14725" target="_blank" rel="noopener">DOI:10.1111/dom.14725</a></li>
+    <li>Green DJ, et al. "Resistance exercise to attenuate lean mass loss during tirzepatide therapy for obesity: a randomized controlled trial." <em>Nature Medicine.</em> 2026. <a href="https://doi.org/10.1038/s41591-026-04752-5" target="_blank" rel="noopener">DOI:10.1038/s41591-026-04752-5</a>（T-REx試験）</li>
+  </ol>
+
+  <!-- 関連記事 -->
+  <div class="related-articles">
+    <h3>関連コラム</h3>
+    <a class="related-link" href="tirzepatide-exercise-muscle.html">
+      <span class="tag">💪 チルゼパチド × 筋肉ロス対策</span>
+      <span class="title">チルゼパチド服用中に筋肉を守る筋トレ——T-REx試験（Nature Medicine 2026）から処方患者が学べること</span>
+    </a>
+    <a class="related-link" href="mounjaro-tirzepatide-proper-use.html">
+      <span class="tag">🚨 マンジャロ × 適正使用・飲み合わせ</span>
+      <span class="title">マンジャロ・ゼップバウンドを「痩せ薬」として使ってはいけない理由</span>
+    </a>
+    <a class="related-link" href="diabetes-medicine-exercise.html">
+      <span class="tag">🏃 糖尿病薬 × 運動・低血糖リスク</span>
+      <span class="title">糖尿病薬を飲みながら運動するときの低血糖リスクと対策</span>
+    </a>
+  </div>
+
+  <div style="text-align:center;margin-top:40px;">
+    <a href="../frontend/index.html" class="cta-btn">▶ 飲み合わせを無料チェック</a>
+  </div>
+
+</div><!-- /article-wrap -->
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="../about.html">サイトについて</a>
+    <a href="../terms.html">免責事項・プライバシーポリシー</a>
+    <a href="index.html">コラム一覧</a>
+    <a href="../frontend/index.html">飲み合わせチェック</a>
+  </div>
+  <p>© 2026 くすり飲み合わせナビ ／ 本サイトの情報は医療アドバイスに代わるものではありません。</p>
+</footer>
+
+</body>
+</html>
