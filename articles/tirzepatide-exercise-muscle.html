@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7207111507799352" crossorigin="anonymous"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-53N27QJX6D"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-53N27QJX6D');
+</script>
+<title>チルゼパチド（マンジャロ・ゼップバウンド）服用中に筋肉を守る筋トレ——T-REx試験（Nature Medicine 2026）から処方患者が学べること | くすり飲み合わせナビ</title>
+<meta name="description" content="チルゼパチド（マンジャロ・ゼップバウンド）で体重が落ちるとき、筋肉も一緒に減る。N=120の40週RCT「T-REx試験」（Nature Medicine 2026）が示した週3回の筋トレによる筋肉ロス抑制効果を、処方患者向けに薬剤師が詳しく解説。">
+<meta property="og:title" content="チルゼパチドで筋肉を守る筋トレ入門——T-REx試験（Nature Medicine 2026）解説">
+<meta property="og:type" content="article">
+<meta property="og:description" content="マンジャロ・ゼップバウンド服用中の筋肉ロスをどう防ぐか。N=120の40週RCTが答えを出した。処方患者向けにT-REx試験を詳解。">
+<link rel="canonical" href="https://iwatsuki55.github.io/drug-checker/articles/tirzepatide-exercise-muscle.html">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #F0F4F8; --surface: #FFFFFF; --border: #D8E8E4;
+    --text: #1C2B2A; --muted: #6B8E8A;
+    --teal: #1D9E75; --teal-light: #E1F5EE;
+    --blue: #185FA5; --blue-light: #E8F0FB;
+    --red: #C83030; --red-light: #FEE8E8;
+    --orange: #BA7517; --orange-light: #FEF3E2;
+    --purple: #7C3AED; --purple-light: #F3EEFF;
+    --font: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0E1A18; --surface: #142218; --border: #243D34;
+      --text: #D8EDE6; --muted: #7AA898;
+      --teal: #24B587; --teal-light: #0C2820;
+      --blue: #4A80C8; --blue-light: #0A1E38;
+      --red: #E05050; --red-light: #2A0E0E;
+      --orange: #D48C30; --orange-light: #2A1C06;
+      --purple: #A070F0; --purple-light: #1A1030;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0E1A18; --surface: #142218; --border: #243D34;
+    --text: #D8EDE6; --muted: #7AA898;
+    --teal: #24B587; --teal-light: #0C2820;
+    --blue: #4A80C8; --blue-light: #0A1E38;
+    --red: #E05050; --red-light: #2A0E0E;
+    --orange: #D48C30; --orange-light: #2A1C06;
+    --purple: #A070F0; --purple-light: #1A1030;
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--font); min-height: 100vh; line-height: 1.85;
+  }
+  header {
+    border-bottom: 1px solid var(--border); padding: 14px 20px;
+    display: flex; align-items: center; gap: 14px;
+    background: var(--surface); position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 1px 8px rgba(26,107,92,0.08);
+  }
+  .logo {
+    width: 34px; height: 34px; background: var(--teal); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; text-decoration: none;
+  }
+  .header-title { font-size: 14px; font-weight: 600; }
+  .header-sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+  main { max-width: 740px; margin: 0 auto; padding: 24px 16px 60px; }
+  .breadcrumb { font-size: 11px; color: var(--muted); margin-bottom: 20px; }
+  .breadcrumb a { color: var(--teal); text-decoration: none; }
+
+  h1 { font-size: 22px; font-weight: 700; line-height: 1.4; margin-bottom: 12px; text-wrap: balance; }
+  .meta { font-size: 12px; color: var(--muted); margin-bottom: 24px; display: flex; flex-wrap: wrap; gap: 10px; }
+  .meta-tag {
+    display: inline-block; background: var(--teal-light); color: var(--teal);
+    font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 20px;
+  }
+
+  .summary-box {
+    background: var(--teal-light); border-left: 4px solid var(--teal);
+    border-radius: 0 8px 8px 0; padding: 16px 20px; margin-bottom: 32px;
+  }
+  .summary-box .summary-title {
+    font-size: 12px; font-weight: 700; color: var(--teal);
+    letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 8px;
+  }
+  .summary-box ul { padding-left: 18px; }
+  .summary-box li { font-size: 14px; margin-bottom: 6px; line-height: 1.65; }
+
+  h2 {
+    font-size: 18px; font-weight: 700; margin: 36px 0 12px;
+    padding-bottom: 8px; border-bottom: 2px solid var(--border);
+  }
+  h3 { font-size: 15px; font-weight: 700; margin: 24px 0 8px; color: var(--teal); }
+  p { margin-bottom: 14px; font-size: 15px; }
+  ul, ol { padding-left: 20px; margin-bottom: 14px; }
+  li { font-size: 15px; margin-bottom: 6px; line-height: 1.75; }
+
+  .evidence-box {
+    background: var(--teal-light); border-left: 3px solid var(--teal);
+    border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 16px 0;
+  }
+  .evidence-box .label {
+    font-size: 11px; font-weight: 700; color: var(--teal);
+    letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px;
+  }
+  .evidence-box p { font-size: 14px; margin-bottom: 8px; }
+  .evidence-box p:last-child { margin-bottom: 0; }
+
+  .caution-box {
+    background: var(--orange-light); border-left: 3px solid var(--orange);
+    border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 16px 0;
+  }
+  .caution-box .label { font-size: 11px; font-weight: 700; color: var(--orange); margin-bottom: 6px; }
+  .caution-box p { font-size: 14px; margin-bottom: 8px; }
+  .caution-box p:last-child { margin-bottom: 0; }
+
+  .info-box {
+    background: var(--blue-light); border-left: 3px solid var(--blue);
+    border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 16px 0;
+  }
+  .info-box .label { font-size: 11px; font-weight: 700; color: var(--blue); margin-bottom: 6px; }
+  .info-box p { font-size: 14px; margin-bottom: 8px; }
+  .info-box p:last-child { margin-bottom: 0; }
+
+  .ok-box {
+    background: var(--teal-light); border: 1px solid var(--teal);
+    border-radius: 8px; padding: 16px 20px; margin: 20px 0;
+  }
+  .caution-block {
+    background: var(--orange-light); border: 1px solid var(--orange);
+    border-radius: 8px; padding: 16px 20px; margin: 20px 0;
+  }
+
+  /* Verdict badges */
+  .verdict {
+    display: inline-block; font-size: 13px; font-weight: 600;
+    padding: 4px 14px; border-radius: 20px; margin-top: 10px; margin-bottom: 6px;
+  }
+  .verdict-strong { background: var(--teal-light); color: var(--teal); }
+  .verdict-weak { background: var(--orange-light); color: var(--orange); }
+  .verdict-info { background: var(--blue-light); color: var(--blue); }
+  .verdict-unknown { background: var(--border); color: var(--muted); }
+
+  /* Data table */
+  .data-table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  .data-table th {
+    background: var(--teal); color: #fff; padding: 8px 12px;
+    text-align: left; font-weight: 600; font-size: 13px;
+  }
+  .data-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:nth-child(even) td { background: var(--teal-light); }
+  .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: 8px; border: 1px solid var(--border); }
+  .num-pos { color: var(--teal); font-weight: 700; }
+  .num-neg { color: var(--orange); font-weight: 700; }
+
+  /* Trial design box */
+  .design-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;
+  }
+  .design-cell {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+  }
+  .design-cell .dc-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .design-cell .dc-val { font-size: 14px; font-weight: 500; line-height: 1.6; }
+  @media (max-width: 480px) { .design-grid { grid-template-columns: 1fr; } }
+
+  /* Consult box */
+  .consult-box {
+    background: var(--purple-light); border: 1px solid var(--purple);
+    border-radius: 8px; padding: 18px 20px; margin: 24px 0;
+  }
+  .consult-title { font-size: 15px; font-weight: 700; color: var(--purple); margin-bottom: 10px; }
+
+  /* References */
+  .references { margin-top: 40px; border-top: 1px solid var(--border); padding-top: 20px; }
+  .references h2 { font-size: 15px; border: none; padding: 0; margin: 0 0 12px; }
+  .ref-item { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; line-height: 1.65; }
+  .ref-item a { color: var(--teal); word-break: break-all; }
+
+  /* Related articles */
+  .related { margin-top: 36px; }
+  .related-title { font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 12px; }
+  .related-links { display: grid; gap: 10px; }
+  .related-link {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px; text-decoration: none; color: var(--text);
+    font-size: 13.5px; font-weight: 500; transition: border-color 0.15s;
+  }
+  .related-link:hover { border-color: var(--teal); }
+  .related-link .rl-icon { font-size: 18px; flex-shrink: 0; }
+
+  footer {
+    border-top: 1px solid var(--border); margin-top: 48px; padding: 20px 16px;
+    font-size: 12px; color: var(--muted); text-align: center;
+  }
+
+  strong { font-weight: 700; }
+  .small { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <a href="../index.html" class="logo">薬</a>
+  <div>
+    <div class="header-title">くすり飲み合わせナビ</div>
+    <div class="header-sub">薬・サプリ・食べ物の組み合わせを出典付きで解説</div>
+  </div>
+</header>
+
+<main>
+  <div class="breadcrumb">
+    <a href="../index.html">ホーム</a> &rsaquo;
+    <a href="index.html">コラム一覧</a> &rsaquo;
+    チルゼパチド服用中の筋肉ロス対策
+  </div>
+
+  <h1>チルゼパチド（マンジャロ・ゼップバウンド）服用中に筋肉を守る筋トレ——T-REx試験（Nature Medicine 2026）から処方患者が学べること</h1>
+
+  <div class="meta">
+    <span>2027年1月公開</span>
+    <span class="meta-tag">GLP-1受容体作動薬</span>
+    <span class="meta-tag">チルゼパチド</span>
+    <span class="meta-tag">筋肉ロス対策</span>
+    <span class="meta-tag">RCT解説</span>
+  </div>
+
+  <div class="summary-box">
+    <div class="summary-title">📋 この記事のポイント</div>
+    <ul>
+      <li>チルゼパチド（マンジャロ・ゼップバウンド）で体重22kg減のうち、<strong>筋肉（除脂肪体重）が平均4.67kg失われる</strong>ことがRCTで確認された</li>
+      <li>週3回の筋トレを加えると筋肉ロスが<strong>3.57kgに抑制（約1.1kg差、p&lt;0.001）</strong>され、筋力は逆に10〜18%向上した</li>
+      <li>この試験は<strong>糖尿病なし・肥満症の50〜70歳</strong>が対象。2型糖尿病でマンジャロを使用中の方は対象外なので、主治医と相談のうえ参考にしてください</li>
+    </ul>
+  </div>
+
+  <p>GLP-1受容体作動薬・GIP受容体作動薬であるチルゼパチド（商品名：マンジャロ®・ゼップバウンド®）は、2型糖尿病と肥満症の治療薬として日本でも承認されています。その体重減少効果は目覚ましい一方、「脂肪だけでなく筋肉も落ちる」という問題が臨床現場でも注目されています。</p>
+  <p>2026年11月、この問題に正面から答える大規模RCT「T-REx試験」の結果が医学誌 <em>Nature Medicine</em> に掲載されました。チルゼパチド服用中に筋トレを加えると筋肉ロスを有意に抑えられる——このことを40週間・120名のデータが示しています。</p>
+  <p>この記事では、処方を受けて治療中の方が主治医と相談するときの材料として、T-REx試験の内容を詳しく解説します。</p>
+
+  <div class="caution-box">
+    <strong>⚠ まず確認：この記事はどんな方に向けて書かれていますか？</strong>
+    <p style="margin-top:8px;font-size:14px;margin-bottom:0;">この記事は、<strong>医師の処方のもとでチルゼパチドを使用中の方</strong>が「筋肉を守るために自分でできることを知りたい」という目的で読まれることを想定しています。自費・美容目的のGLP-1ダイエットには厚生労働省・関連学会が注意喚起を出しており、本記事はそのような使用を推奨しません。詳しくは<a href="mounjaro-tirzepatide-proper-use.html" style="color:var(--teal);">適正使用の解説記事</a>もご参照ください。</p>
+  </div>
+
+  <!-- SECTION 1 -->
+  <h2>なぜチルゼパチドで筋肉が落ちるのか</h2>
+  <p>チルゼパチドはGIP・GLP-1の2つの受容体に作用し、強力な食欲抑制と代謝改善をもたらします。その結果として体重は大きく減少しますが、急激な体重減少が起きるとき、身体は脂肪だけでなく筋肉（除脂肪体重）も分解してエネルギーに充てます。</p>
+  <p>一般的に、急速な体重減少では減量分の<strong>20〜30%が除脂肪体重（筋肉・骨・水分など）から</strong>失われるとされており、チルゼパチドを使った場合も例外ではありません。T-REx試験では、平均22.6kgの体重減少のうち<strong>約4.67kg（約21%）が除脂肪体重の減少</strong>でした。</p>
+  <p>筋肉が落ちると基礎代謝が低下し、治療終了後のリバウンドリスクが高まるほか、中高年では転倒・骨折リスクにもつながります。この問題にどう対処するかが、T-REx試験の問いでした。</p>
+
+  <!-- SECTION 2 -->
+  <h2>T-REx試験とは——試験デザインの概要</h2>
+
+  <div class="evidence-box">
+    <div class="label">📄 試験情報</div>
+    <p><strong>正式名称：</strong>Resistance Exercise to Attenuate Lean Mass Loss during Tirzepatide Therapy（T-REx）</p>
+    <p><strong>登録番号：</strong>ACTRN12623001236684（2023-11-30 事前登録）</p>
+    <p><strong>掲載誌：</strong>Green DJ, Haynes A, et al. <em>Nature Medicine</em>. 受理2026-10-09、オンライン公開2026-11-09. doi:10.1038/s41591-026-04752-5</p>
+    <p><strong>実施施設：</strong>西オーストラリア大学（単一施設）</p>
+  </div>
+
+  <div class="design-grid">
+    <div class="design-cell">
+      <div class="dc-label">デザイン</div>
+      <div class="dc-val">第3相・2群並行ランダム化比較試験、40週間、オープンラベル（運動介入のみ）</div>
+    </div>
+    <div class="design-cell">
+      <div class="dc-label">対象者</div>
+      <div class="dc-val">50〜70歳の男性と閉経後女性。BMI≥30、またはBMI≥27＋体重関連の併存疾患（高血圧・脂質異常症・睡眠時無呼吸）。運動習慣なし（中強度以上を週60分未満）</div>
+    </div>
+    <div class="design-cell">
+      <div class="dc-label">除外された方</div>
+      <div class="dc-val">2型糖尿病、心血管疾患、スタチンや降圧薬を使用中の方、HbA1c&gt;7.0%の方</div>
+    </div>
+    <div class="design-cell">
+      <div class="dc-label">参加者数</div>
+      <div class="dc-val">120名（男女各60名）。チルゼパチド単独群61名、チルゼパチド＋筋トレ群59名</div>
+    </div>
+    <div class="design-cell">
+      <div class="dc-label">薬剤投与</div>
+      <div class="dc-val">両群ともチルゼパチドを2.5mgから開始し4週ごとに増量。第20週で15mg到達（到達者78名）し、以降20週維持</div>
+    </div>
+    <div class="design-cell">
+      <div class="dc-label">筋トレ内容</div>
+      <div class="dc-val">筋トレ群は週3回・1時間、運動生理学者の監督下で漸進的に負荷を上げるプログラム（参加率91%）</div>
+    </div>
+    <div class="design-cell">
+      <div class="dc-label">食事管理</div>
+      <div class="dc-val">両群ともたんぱく質摂取の維持を指示するのみ。食事介入なし（両群でエネルギー・たんぱく質摂取量は同等）</div>
+    </div>
+    <div class="design-cell">
+      <div class="dc-label">解析方法</div>
+      <div class="dc-val">完遂111名（93%）。解析はITT（割付全120名）。共同主要評価のためBonferroni補正（97.5%CI）</div>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <div class="label">📌 2型糖尿病の方へ</div>
+    <p>T-REx試験は糖尿病のない方が対象で、HbA1c&gt;7.0%の方は除外されています。<strong>2型糖尿病の治療でマンジャロを使用中の方</strong>には今回のデータが直接当てはまらない点があります。運動を始める前は必ず主治医にご相談ください（血糖変動・低血糖リスクの確認が必要です）。</p>
+  </div>
+
+  <!-- SECTION 3 -->
+  <h2>主要結果——筋トレで筋肉ロスはどこまで抑えられたか</h2>
+
+  <h3>①除脂肪軟組織（主要評価項目）</h3>
+  <p>40週間での除脂肪軟組織の変化量は以下のとおりです。</p>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>指標</th>
+          <th>チルゼパチド単独群</th>
+          <th>チルゼパチド＋筋トレ群</th>
+          <th>群間差（97.5%CI）</th>
+          <th>補正p値</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>除脂肪軟組織の変化</td>
+          <td class="num-neg">−4.67 kg</td>
+          <td class="num-neg">−3.57 kg</td>
+          <td class="num-pos">+1.09 kg（0.43〜1.75）</td>
+          <td><strong>&lt;0.001</strong></td>
+        </tr>
+        <tr>
+          <td>脂肪量の変化</td>
+          <td class="num-neg">−17.19 kg</td>
+          <td class="num-neg">−17.98 kg</td>
+          <td>−0.77 kg（有意差なし）</td>
+          <td>0.416</td>
+        </tr>
+        <tr>
+          <td>体重全体の変化</td>
+          <td class="num-neg">−22.61 kg</td>
+          <td class="num-neg">−22.28 kg</td>
+          <td>差なし</td>
+          <td>有意差なし</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <span class="verdict verdict-strong">✅ 筋トレを加えると脂肪は同じだけ落としながら、筋肉の減少を約1.1kg抑制できた</span>
+
+  <p>重要なのは、<strong>体重の減り方に差はない</strong>という点です。「筋トレをすると痩せにくくなる」わけではなく、脂肪の減少量は同等のまま筋肉だけを守ることができました。</p>
+
+  <h3>②四肢除脂肪量（副次評価項目）</h3>
+  <p>腕・脚の筋肉を反映する四肢除脂肪量の変化です。</p>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>指標</th>
+          <th>単独群</th>
+          <th>筋トレ群</th>
+          <th>群間差</th>
+          <th>p値</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>四肢除脂肪量の変化</td>
+          <td class="num-neg">−3.55 kg</td>
+          <td class="num-neg">−2.92 kg</td>
+          <td class="num-pos">+0.63 kg</td>
+          <td><strong>&lt;0.001</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>③筋力（1RM：副次評価項目）</h3>
+  <p>最大挙上重量（1RM）の変化は、両群でまったく異なる方向を示しました。</p>
+
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>種目</th>
+          <th>単独群（変化）</th>
+          <th>筋トレ群（変化）</th>
+          <th>群間差の目安</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>ベンチプレス</td>
+          <td class="num-neg">−4.09 kg（約−7%）</td>
+          <td class="num-pos">+4.68 kg（約+10%）</td>
+          <td class="num-pos">約+17%</td>
+        </tr>
+        <tr>
+          <td>ラットプルダウン</td>
+          <td class="num-neg">−4.42 kg（約−9%）</td>
+          <td class="num-pos">+8.58 kg（約+18%）</td>
+          <td class="num-pos">約+27%</td>
+        </tr>
+        <tr>
+          <td>膝伸展（レッグエクステンション）</td>
+          <td class="num-neg">−4.42 kg（約−6%）</td>
+          <td class="num-pos">+5.88 kg（約+10%）</td>
+          <td class="num-pos">約+16%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <span class="verdict verdict-strong">✅ 単独群では筋力が6〜9%低下したのに対し、筋トレ群では逆に10〜18%向上した</span>
+
+  <p>量（筋肉量）だけでなく、質（筋力）の差も顕著でした。日常生活の動作能力や転倒予防の観点から見ても、この差は意味があります。</p>
+
+  <h3>④血糖・血圧・脂質への影響</h3>
+  <p>血糖値・血圧・脂質の改善は<strong>両群でほぼ同等</strong>で、筋トレを加えたことによる上乗せ効果はありませんでした。チルゼパチドの代謝改善効果は薬剤が担っており、筋トレはあくまで筋肉量・筋力の保護に特化した効果を発揮することが示されています。</p>
+
+  <!-- SECTION 4 -->
+  <h2>時間経過——いつ効果が出て、いつ落ち着くか</h2>
+  <p>除脂肪体重は<strong>24週（約6ヶ月）まで減少し、その後は横ばい</strong>になりました。これはチルゼパチドの用量増量が落ち着く時期と一致します。</p>
+  <p>つまり、筋トレの効果が最も重要なのは<strong>治療開始から最初の6ヶ月間</strong>であり、この時期に継続的なレジスタンス運動を行うことで、筋肉ロスを最小限に抑えられる可能性があります。</p>
+
+  <!-- SECTION 5 -->
+  <h2>骨密度への影響——現時点でわかっていること</h2>
+  <p>T-REx試験はDXA（骨密度測定が可能）を使っていましたが、骨密度のデータは本論文では報告されていません。現時点でわかっている関連エビデンスは以下のとおりです。</p>
+
+  <div class="caution-box">
+    <div class="label">⚠ 骨密度のエビデンスは限定的</div>
+    <p><strong>後ろ向きコホート研究（Liu Y et al., JCEM 2026）：</strong>セマグルチド・チルゼパチド使用者（n=255）で、非糖尿病者の股関節骨密度が−1.0%（対照群−0.6%）とやや低下。ただしコホート研究であり因果関係は不確定。</p>
+    <p><strong>RCT（Jensen et al., JAMA Netw Open 2024）：</strong>リラグルチド（別のGLP-1薬）＋運動の併用群では骨密度が保たれた。運動が骨密度保護にも役立つ可能性がある。</p>
+    <p>チルゼパチドを主要評価に骨密度を組み込んだRCTはまだ存在しません。長期的な骨への影響については、今後の研究を待つ必要があります。</p>
+  </div>
+
+  <!-- SECTION 6 -->
+  <h2>この試験の限界——誰に当てはまるか</h2>
+  <p>T-REx試験の知見をご自身に当てはめる前に、以下の限界を確認してください。</p>
+  <ul>
+    <li><strong>対象者が限定的：</strong>50〜70歳・糖尿病なし・心血管疾患なし・スタチン・降圧薬なし・運動習慣なし、が選択条件。多くの実臨床患者は複数の該当外条件を持ちます。</li>
+    <li><strong>単一施設：</strong>西オーストラリア大学のみでの試験。地域・人種・生活習慣の違いが結果に影響する可能性があります。</li>
+    <li><strong>筋力測定者は非盲検：</strong>DXA解析者は盲検化されていましたが、筋力測定者は非盲検でした。</li>
+    <li><strong>骨粗鬆症薬・降圧薬なし：</strong>これらの薬剤が運動の効果に影響するかは不明です。</li>
+    <li><strong>長期アウトカム未確認：</strong>転倒・骨折・機能低下といった臨床的アウトカムへの影響は、この試験ではわかりません。</li>
+    <li><strong>除脂肪量の減少はゼロにならない：</strong>筋トレを加えても筋肉ロスは完全には防げません（3.57kgの減少が残ります）。</li>
+  </ul>
+
+  <!-- SECTION 7 -->
+  <h2>利益相反と研究資金について</h2>
+  <p>研究の透明性のために、利益相反を開示します。</p>
+  <div class="info-box">
+    <div class="label">ℹ 利益相反の開示（論文記載より）</div>
+    <p><strong>薬剤の提供：</strong>製造元のイーライリリー社が研究者主導プログラムとして薬剤を無償提供しました。また、プロトコルのレビューおよび原稿の知財・安全性観点での確認もリリーが行っています（変更はなかったと記載）。</p>
+    <p><strong>研究資金：</strong>主な資金は西オーストラリア州政府の研究助成金です。</p>
+    <p><strong>著者の利益相反：</strong>筆頭著者のGreen博士、共著者のYeap博士・Fegan博士らはイーライリリーをはじめとする製薬企業から講演謝礼を受領しています。</p>
+    <p>研究の設計・データ収集・解析は研究者側が主体で行っており、製薬企業は資金提供者ではなく、プロトコルと原稿の確認役に留まっています。ただし薬剤無償提供と著者の利益相反の存在は、論文を読む際に念頭に置く必要があります。</p>
+  </div>
+
+  <!-- SECTION 8 -->
+  <h2>処方を受けている方が実際にできること</h2>
+  <p>T-REx試験の結果をふまえ、主治医・薬剤師と相談しながら取り組める内容を整理します。</p>
+
+  <div class="ok-box">
+    <strong>✅ 主治医への相談ポイント</strong>
+    <ul style="padding-left:20px; margin-top:10px;">
+      <li>運動を始めても大丈夫か（とくに心疾患・整形外科的問題がない確認）</li>
+      <li>2型糖尿病の方は、運動中・後の血糖変動・低血糖への対処を事前に確認する</li>
+      <li>骨粗鬆症のある方は、骨への負荷運動の安全性を確認する</li>
+      <li>「筋肉量を測定してもらえるか」——InBodyなどで定期的にモニタリングできると理想的</li>
+    </ul>
+  </div>
+
+  <h3>どんな運動が有効か</h3>
+  <p>T-REx試験で用いられたのは<strong>レジスタンストレーニング（筋トレ）</strong>で、週3回・1時間・漸進的に負荷を上げるプログラムです。運動生理学者の監督下で行われましたが、一般的なジムでのウエイトトレーニングに相当します。</p>
+  <ul>
+    <li><strong>頻度：</strong>週3回が試験で検証された回数</li>
+    <li><strong>種目：</strong>ベンチプレス・ラットプルダウン・レッグプレスなど大筋群を使う複合種目</li>
+    <li><strong>強度：</strong>徐々に重量・回数を増やしていく（漸進的過負荷）</li>
+    <li><strong>有酸素運動との組み合わせ：</strong>試験では筋トレのみで検証されました。有酸素運動の追加効果は別途検討が必要です</li>
+  </ul>
+
+  <h3>たんぱく質の摂取について</h3>
+  <p>T-REx試験では食事介入を行わず、両群に「たんぱく質摂取の維持」を指示するのみでした。筋肉合成にはたんぱく質が必要ですが、チルゼパチドによる食欲抑制で食事量が減るとたんぱく質が不足しがちです。摂取量の目安については、担当医・管理栄養士に相談することをおすすめします。</p>
+
+  <div class="consult-box">
+    <div class="consult-title">🩺 筋トレを始める前に必ず主治医に相談を</div>
+    <p style="font-size:14px;">運動を新たに始めることは多くの場合メリットがありますが、心血管疾患・整形外科疾患・糖尿病の状態によっては注意が必要です。T-REx試験の結果はあくまで参考情報として主治医との会話のきっかけにしてください。</p>
+  </div>
+
+  <!-- References -->
+  <div class="references">
+    <h2>参考文献・出典</h2>
+    <div class="ref-item">
+      1. Green DJ, Haynes A, Underwood DR, et al. "Resistance exercise to attenuate lean mass loss during tirzepatide therapy for obesity: a randomized controlled trial." <em>Nature Medicine</em>. 受理2026-10-09、オンライン公開2026-11-09. doi:<a href="https://doi.org/10.1038/s41591-026-04752-5" target="_blank" rel="noopener">10.1038/s41591-026-04752-5</a>（T-REx試験・査読済・CC BY-NC-ND 4.0）
+    </div>
+    <div class="ref-item">
+      2. Liu Y, et al. "Semaglutide and tirzepatide reduce bone mineral density in nondiabetic adults." <em>Journal of Clinical Endocrinology & Metabolism (JCEM)</em>. 2026. doi:<a href="https://doi.org/10.1210/clinem/dgag052" target="_blank" rel="noopener">10.1210/clinem/dgag052</a>
+    </div>
+    <div class="ref-item">
+      3. Jensen SBK, et al. "Effect of liraglutide and exercise on bone mineral density in overweight adults." <em>JAMA Network Open</em>. 2024.
+    </div>
+  </div>
+
+  <!-- Related articles -->
+  <div class="related">
+    <div class="related-title">関連記事</div>
+    <div class="related-links">
+      <a href="mounjaro-tirzepatide-proper-use.html" class="related-link">
+        <span class="rl-icon">💊</span>
+        マンジャロ・ゼップバウンドを「痩せ薬」として使ってはいけない理由——飲み合わせリスクと適正使用の解説
+      </a>
+      <a href="diabetes-medicine-exercise.html" class="related-link">
+        <span class="rl-icon">🏃</span>
+        糖尿病薬と運動・筋トレ中の低血糖リスク——薬の種類別に注意点を解説
+      </a>
+      <a href="supplement-medicine.html" class="related-link">
+        <span class="rl-icon">💪</span>
+        筋トレサプリ（プロテイン・クレアチン・BCAA）と薬の飲み合わせ
+      </a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>くすり飲み合わせナビ — 情報は出典付きで提供していますが、個別の医療判断は主治医・薬剤師にご相談ください。</p>
+  <p style="margin-top:6px;"><a href="../index.html" style="color:var(--teal);">ホーム</a> | <a href="index.html" style="color:var(--teal);">コラム一覧</a> | <a href="../terms.html" style="color:var(--teal);">利用規約</a></p>
+</footer>
+
+</body>
+</html>
