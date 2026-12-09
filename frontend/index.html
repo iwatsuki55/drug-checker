@@ -411,6 +411,31 @@ const ONSET_LABEL = { immediate:"即時", delayed:"遅延", unknown:"不明" };
 // ── 状態 ──
 let drugs = ["", ""];
 let expandedIdx = null;
+let lastInputMethod = "manual"; // OCR利用の有無（GA4用。写真自体は送信しない）
+let lastResultSeverities = [];
+
+// ── GA4用：影響テキストを固定カテゴリに寄せる（自由記述は送らない）──
+const EFFECT_CATS = [
+  ["bleeding",   /出血|血液凝固|抗凝固|INR|血小板/],
+  ["bp",         /血圧/],
+  ["glucose",    /血糖|低血糖|高血糖/],
+  ["kidney",     /腎/],
+  ["liver",      /肝/],
+  ["heart",      /不整脈|QT|心拍|動悸|心不全|心臓/],
+  ["cns",        /眠気|鎮静|中枢|めまい|けいれん|痙攣|セロトニン/],
+  ["efficacy",   /効果.{0,6}(減弱|低下|弱)|作用.{0,4}(減弱|低下)|吸収.{0,6}(低下|阻害)/],
+  ["gi",         /胃|消化|腸|下痢|吐き気/],
+  ["electrolyte",/カリウム|電解質|ナトリウム/]
+];
+function effectCategory(text) {
+  const t = String(text || "");
+  for (const [cat, re] of EFFECT_CATS) if (re.test(t)) return cat;
+  return "other";
+}
+const SEV_RANK = { contraindicated: 4, major: 3, moderate: 2, minor: 1 };
+function ga(name, params) {
+  try { if (typeof gtag === "function") gtag("event", name, params); } catch (e) {}
+}
 let lastResultData = null; // PDF生成用にデータを保持
 
 // ── DOM ──
@@ -506,16 +531,40 @@ btnRun.addEventListener("click", async () => {
     lastResultData = data;
 
     // GA4カスタムイベント：検索された薬剤の組み合わせを記録
+    // 送るのは薬剤名・食品名と判定結果のみ（個人情報・自由記述・写真は送らない）
     if (typeof gtag === "function") {
-      // 薬剤名リスト（正規化後の名前があればそちらを使う）
-      const normalizedNames = (data.normalized?.map(d => d.generic_name_ja || d.brand_name_ja) || valid).slice(0, 10);
+      const norm = data.normalized || [];
+      const normalizedNames = (norm.length ? norm.map(d => d.generic_name_ja || d.brand_name_ja) : valid).slice(0, 10);
+      const inters = data.interactions || [];
+      const maxSev = inters.reduce((m, it) => (SEV_RANK[it.severity] || 0) > (SEV_RANK[m] || 0) ? it.severity : m, "none");
       gtag("event", "drug_check", {
         drug_count: normalizedNames.length,
         drug_names: normalizedNames.join(" × "),
         risk_level: data.risk_level || "unknown",
-        mode: currentMode
+        mode: currentMode,
+        input_method: lastInputMethod,
+        has_supplement: norm.some(d => d.category === "supplement"),
+        has_food: norm.some(d => d.category === "food"),
+        unrecognized_count: norm.filter(d => d.recognized === false).length,
+        interaction_count: inters.length,
+        max_severity: maxSev
       });
+
+      // 重症度の高い順に最大5ペアを記録（どの組み合わせで何を心配しそうかを推察する用）
+      lastResultSeverities = inters.map(it => it.severity);
+      inters.slice()
+        .sort((a, b) => (SEV_RANK[b.severity] || 0) - (SEV_RANK[a.severity] || 0))
+        .slice(0, 5)
+        .forEach(it => {
+          gtag("event", "interaction_found", {
+            drug_pair: [it.drug_a, it.drug_b].filter(Boolean).sort().join(" × ").slice(0, 100),
+            severity: it.severity || "unknown",
+            effect_cat: effectCategory(it.effect),
+            mode: currentMode
+          });
+        });
     }
+    lastInputMethod = "manual";
 
     renderResult(data);
   } catch(e) {
@@ -831,8 +880,17 @@ function toggleItem(i) {
     detail.style.display = "block";
     arrow.classList.add("open");
     expandedIdx = i;
+    ga("result_action", { action: "detail_open", severity: lastResultSeverities[i] || "unknown" });
   }
 }
+
+// 関連コラムのクリックを記録（遷移先パスのみ）
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a[href*='articles/']");
+  if (!a) return;
+  const m = (a.getAttribute("href") || "").match(/articles\/([\w-]+)\.html/);
+  ga("result_action", { action: "column_click", target: m ? m[1] : "articles_index" });
+});
 
 function showError(msg) { errorBox.textContent = msg; errorBox.style.display = "block"; }
 function hideError()    { errorBox.style.display = "none"; }
@@ -1102,6 +1160,7 @@ async function runOcrFromFile(input) {
     }
 
     // グローバル変数drugsに入力欄の内容をセット
+    lastInputMethod = "ocr";
     drugs.length = 0;
     ocrDrugs.slice(0, 10).forEach(name => drugs.push(name));
     // 最低2件になるよう調整
