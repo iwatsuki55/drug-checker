@@ -596,6 +596,39 @@ app.post("/api/check", async (req, res) => {
 });
 
 // ─────────────────────────────────────────
+// OCR結果の後処理：屋号（「」内）・規格・剤形・色を除き、屋号だけの行を捨てる
+// ─────────────────────────────────────────
+const OCR_MAKERS = new Set(["ケンエー","タイヨー","サワイ","トーワ","ニプロ","日医工","ファイザー","オーハラ","ダイト","クニヒロ","日新","科研","武田テバ","沢井","東和","共和","陽進堂","あすか","フソー","JG","ケミファ","明治","小林化工","テバ","マイラン","サンド","アメル","杏林","長生堂","メディサ","ヨシトミ","小堺","大原","辰巳","イセイ","鶴原","全星","大興","日本ジェネリック","第一三共エスファ","持田","東菱","共創未来","高田","本草"]);
+const OCR_FORM = /(口腔内崩壊錠|OD錠|OD|フィルムコート錠|腸溶錠|徐放錠|錠剤|錠|カプセル|顆粒|細粒|散|ドライシロップ|シロップ|点眼液|軟膏|クリーム|テープ|パッチ|坐剤|注射液)$/;
+
+function normalizeOcrDrugs(list) {
+  const seen = new Set();
+  const out = [];
+  for (let raw of Array.isArray(list) ? list : []) {
+    if (raw && typeof raw === "object") raw = raw.name;
+    let s = String(raw || "").normalize("NFKC").trim();
+    let prev;
+    do {                                   // 屋号「」・色（）などを除く（入れ子対応）
+      prev = s;
+      s = s.replace(/[「『][^」』]*[」』]/g, "").replace(/\([^()]*\)/g, "");
+    } while (s !== prev);
+    s = s.replace(/[()]/g, "").trim();
+    s = s.replace(/[0-9.]+\s*(mg|μg|mcg|g|ml|mL|%|単位|IU)(\/\S+)?/gi, "").trim();   // 規格
+    do {                                   // 剤形（配合錠の「錠」は残す）
+      prev = s;
+      if (!/配合/.test(s)) s = s.replace(OCR_FORM, "").trim();
+    } while (s !== prev);
+    if (!/配合/.test(s)) s = s.replace(/\s+/g, "");
+    if (!s || s.length < 2) continue;
+    if (OCR_MAKERS.has(s)) continue;       // 屋号だけの行は薬ではない
+    if (seen.has(s)) continue;
+    seen.add(s);
+    out.push(s);
+  }
+  return out;
+}
+
+// ─────────────────────────────────────────
 // OCR：お薬説明書・薬剤情報提供書から薬剤名抽出
 // ─────────────────────────────────────────
 app.post("/api/ocr", async (req, res) => {
@@ -605,24 +638,31 @@ app.post("/api/ocr", async (req, res) => {
   }
 
   const ocrPrompt = `この画像はお薬説明書または薬剤情報提供書です。
-画像が横向き・逆さまになっていても、あらゆる向きで読み取ってください。
-記載されている薬剤名（医薬品名）のみを抽出してください。
+画像が横向き・逆さま・傾いていても、あらゆる向きで全力で読み取ってください。
+記載されている「薬剤（医薬品）」を、1剤につき1件だけ抽出してください。
 
-ルール：
-- 一般名・先発品名・後発品名どちらでも可
-- 規格（mg等）は除いて薬剤名だけ
-- 食品・サプリメントが含まれていれば含める
-- 画像が回転・傾いていても全力で読み取ること
-- JSONのみ返す。説明文・マークダウン不要
+読み取りのルール：
+- 薬剤名の見出し行（例：「酸化マグネシウム錠330mg「ケンエー」(白)」。その下に「1日2回 朝食後と夕食後 35日分」などが続く）1行につき、薬は1剤。
+- 見出し行の「」『』の中は製造販売会社の屋号（ケンエー・タイヨー・サワイ・トーワ・日医工・ニプロ等）。薬名ではないので、drugsには入れず、makerに入れる。
+- 規格（mg・％・単位）、剤形（錠・OD錠・カプセル・散など）、色（白）（淡赤）などの括弧書きは、nameから除く。
+- 配合錠は製品名を残す（例：「テラムロ配合錠AP「サワイ」(淡赤)」→ name: テラムロ配合錠AP）。
+- 「効能・効果」「注意事項」「患者様へ」などの説明文に出てくる食品・飲料・薬の名前（例：グレープフルーツジュース）は、服用している薬ではないので抽出しない。
+- 患者名・年齢・医療機関名・薬局名・医師名・薬剤師名・電話番号は出力しない。
+- 同じ薬は1回だけ。
+- 薬剤情報の中に、サプリメント・食品として服用中と明記されたものがあれば含めてよい。
+- JSONのみ返す。説明文・マークダウン不要。
 
-出力形式：{"drugs": ["薬剤名1", "薬剤名2"]}`;
+出力例（この説明書の場合）：
+{"drugs":[{"name":"アンブロキソール塩酸塩","maker":"タイヨー"},{"name":"酸化マグネシウム","maker":"ケンエー"},{"name":"テラムロ配合錠AP","maker":"サワイ"},{"name":"ドネペジル塩酸塩","maker":"トーワ"},{"name":"ランソプラゾール","maker":"サワイ"}]}
+
+出力形式：{"drugs":[{"name":"薬剤名","maker":"屋号（なければ空文字）"}]}`;
 
   const MAX_RETRY = 3;
   for (let attempt = 1; attempt <= MAX_RETRY; attempt++) {
     try {
       const ocrRes = await client.messages.create({
         model: "claude-haiku-4-5",
-        max_tokens: 512,
+        max_tokens: 1024,
         messages: [{
           role: "user",
           content: [
@@ -634,7 +674,7 @@ app.post("/api/ocr", async (req, res) => {
 
       const raw = (ocrRes.content?.[0]?.text || "").replace(/```json|```/g, "").trim();
       const result = JSON.parse(raw);
-      return res.json({ drugs: result.drugs || [] });
+      return res.json({ drugs: normalizeOcrDrugs(result.drugs) });
 
     } catch (err) {
       const status = err.status || err.statusCode || 0;
