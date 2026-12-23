@@ -211,6 +211,8 @@ for (const [severities, expected] of [
   [["minor"], "low"],
   [["minor", "contraindicated", "moderate"], "high"],
   [["想定外の値"], "moderate"],
+  [["constructor"], "moderate"], // オブジェクトに元からある名前
+  [["__proto__"], "moderate"],
   [[], "none"],
 ]) {
   test(`総合リスク：[${severities.join(", ")}] は ${expected}`, async () => {

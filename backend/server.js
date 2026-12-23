@@ -45,7 +45,12 @@ function makeCacheKey(drugs, mode) {
  * - 想定外のseverityは「問題なし」にせず moderate として扱う
  * - 相互作用が0件なのにAIがリスクありと答えた場合は、AIの判定を残す
  */
-const SEVERITY_TO_RISK = { contraindicated: "high", major: "high", moderate: "moderate", minor: "low" };
+const SEVERITY_TO_RISK = new Map([
+  ["contraindicated", "high"],
+  ["major", "high"],
+  ["moderate", "moderate"],
+  ["minor", "low"],
+]);
 const RISK_ORDER = ["none", "low", "moderate", "high"];
 
 function decideRiskLevel(interactions, aiRiskLevel) {
@@ -53,7 +58,7 @@ function decideRiskLevel(interactions, aiRiskLevel) {
     return RISK_ORDER.includes(aiRiskLevel) ? aiRiskLevel : "none";
   }
   return interactions
-    .map(i => SEVERITY_TO_RISK[i?.severity] || "moderate")
+    .map(i => SEVERITY_TO_RISK.get(i?.severity) || "moderate")
     .reduce((max, r) => RISK_ORDER.indexOf(r) > RISK_ORDER.indexOf(max) ? r : max, "none");
 }
 
