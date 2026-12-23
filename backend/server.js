@@ -28,30 +28,38 @@ if (process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN) 
 const CACHE_TTL = 60 * 60 * 24 * 30; // 30日
 
 /**
- * 薬剤ペアのキャッシュキーを生成
- * - 一般名を正規化してソート → A×B = B×A を保証
+ * 薬剤の組み合わせ全体のキャッシュキーを生成
+ * - 一般名を正規化してソート → 入力順が違っても同じキーになる
  * - mode(public/pharmacist)も含める
+ * - ペア単位では保存しない（AIが返す名称と一般名の照合に失敗すると、相互作用を0件として保存してしまうため）
  */
-function makePairKey(genericNameA, genericNameB, mode) {
-  const sorted = [genericNameA, genericNameB].sort();
-  const normalized = sorted.map(n =>
-    n.toLowerCase().replace(/\s+/g, "").replace(/[・・]/g, "")
-  );
-  return `interaction:v1:${mode}:${normalized[0]}__${normalized[1]}`;
+function makeCacheKey(drugs, mode) {
+  const names = drugs
+    .map(d => d.generic_name_ja.toLowerCase().replace(/[\s・]/g, ""))
+    .sort();
+  return `interaction:v2:${mode}:${names.join("__")}`;
 }
 
 /**
- * 3剤以上を全ペアに展開
- * [A,B,C] → [[A,B],[A,C],[B,C]]
+ * 総合リスクを、一番重い相互作用から決める
+ * - 想定外のseverityは「問題なし」にせず moderate として扱う
+ * - 相互作用が0件なのにAIがリスクありと答えた場合は、AIの判定を残す
  */
-function toPairs(drugs) {
-  const pairs = [];
-  for (let i = 0; i < drugs.length; i++) {
-    for (let j = i + 1; j < drugs.length; j++) {
-      pairs.push([drugs[i], drugs[j]]);
-    }
+const SEVERITY_TO_RISK = new Map([
+  ["contraindicated", "high"],
+  ["major", "high"],
+  ["moderate", "moderate"],
+  ["minor", "low"],
+]);
+const RISK_ORDER = ["none", "low", "moderate", "high"];
+
+function decideRiskLevel(interactions, aiRiskLevel) {
+  if (interactions.length === 0) {
+    return RISK_ORDER.includes(aiRiskLevel) ? aiRiskLevel : "none";
   }
-  return pairs;
+  return interactions
+    .map(i => SEVERITY_TO_RISK.get(i?.severity) || "moderate")
+    .reduce((max, r) => RISK_ORDER.indexOf(r) > RISK_ORDER.indexOf(max) ? r : max, "none");
 }
 
 // ─────────────────────────────────────────
@@ -482,45 +490,20 @@ app.post("/api/check", async (req, res) => {
       });
     }
 
-    // ── Step 2: Redisキャッシュチェック（ペアごと）──
+    // ── Step 2: Redisキャッシュチェック（組み合わせ全体）──
     const normalizedDrugs = normalizeData.drugs;
-    const pairs = toPairs(normalizedDrugs);
-    let cachedResults = [];
-    let uncachedPairs = [];
+    const cacheKey = makeCacheKey(normalizedDrugs, mode || "pharmacist");
+    let result = redis ? await redis.get(cacheKey) : null;
 
-    if (redis && pairs.length > 0) {
-      for (const [drugA, drugB] of pairs) {
-        const key = makePairKey(drugA.generic_name_ja, drugB.generic_name_ja, mode || "pharmacist");
-        const cached = await redis.get(key);
-        if (cached) {
-          console.log(`[Cache HIT] ${drugA.generic_name_ja} × ${drugB.generic_name_ja}`);
-          cachedResults.push(...(cached.interactions || []));
-        } else {
-          console.log(`[Cache MISS] ${drugA.generic_name_ja} × ${drugB.generic_name_ja}`);
-          uncachedPairs.push([drugA, drugB]);
-        }
-      }
+    if (result) {
+      console.log(`[Cache HIT] ${normalizedDrugs.length}剤 — API呼び出しスキップ`);
     } else {
-      uncachedPairs = pairs;
-    }
-
-    // ── Step 3: 未キャッシュペアのみ相互作用チェックエージェント呼び出し ──
-    let interactionData = { interactions: [], summary: "", risk_level: "none", recommendations: [], monitoring: [] };
-
-    if (uncachedPairs.length > 0) {
-      // 未キャッシュの薬剤セットだけをAIに渡す
-      const uncachedDrugNames = new Set();
-      uncachedPairs.forEach(([a, b]) => {
-        uncachedDrugNames.add(a.generic_name_ja);
-        uncachedDrugNames.add(b.generic_name_ja);
-      });
-
+      // ── Step 3: 相互作用チェックエージェント呼び出し ──
       const drugList = normalizedDrugs
-        .filter(d => uncachedDrugNames.has(d.generic_name_ja))
         .map(d => `${d.generic_name_ja}（${d.generic_name_en}）[${d.drug_class}]`)
         .join("\n");
 
-      console.log("[Agent2] 相互作用チェック開始 mode:", mode, "対象:", uncachedDrugNames.size, "剤");
+      console.log("[Agent2] 相互作用チェック開始 mode:", mode, "対象:", normalizedDrugs.length, "剤");
 
       const interactionRes = await client.messages.create({
         model: "claude-haiku-4-5",
@@ -547,46 +530,34 @@ app.post("/api/check", async (req, res) => {
         throw parseErr;
       }
 
-      console.log("[Agent2] チェック完了:", freshData.interactions?.length, "件");
-
-      // ── Step 4: 結果をペアごとにRedisへキャッシュ保存 ──
-      if (redis && freshData.interactions) {
-        for (const [drugA, drugB] of uncachedPairs) {
-          const key = makePairKey(drugA.generic_name_ja, drugB.generic_name_ja, mode || "pharmacist");
-          // このペアに関連するinteractionsだけ抽出
-          const pairInteractions = freshData.interactions.filter(i => {
-            const a = i.drug_a?.toLowerCase().replace(/\s+/g, "");
-            const b = i.drug_b?.toLowerCase().replace(/\s+/g, "");
-            const nameA = drugA.generic_name_ja.toLowerCase().replace(/\s+/g, "");
-            const nameB = drugB.generic_name_ja.toLowerCase().replace(/\s+/g, "");
-            return (a?.includes(nameA) || nameA?.includes(a)) &&
-                   (b?.includes(nameB) || nameB?.includes(b)) ||
-                   (a?.includes(nameB) || nameB?.includes(a)) &&
-                   (b?.includes(nameA) || nameA?.includes(b));
-          });
-          await redis.set(key, { interactions: pairInteractions }, { ex: CACHE_TTL });
-          console.log(`[Cache SET] ${drugA.generic_name_ja} × ${drugB.generic_name_ja} (${pairInteractions.length}件)`);
-        }
+      // interactionsがない応答を「相互作用なし」として扱わない
+      if (!Array.isArray(freshData?.interactions)) {
+        throw new Error("相互作用の結果を読み取れませんでした。しばらくしてから再度お試しください。");
       }
 
-      interactionData = freshData;
-    } else {
-      // 全ペアキャッシュヒット
-      console.log("[Cache] 全ペアキャッシュHIT — API呼び出しスキップ");
-    }
+      console.log("[Agent2] チェック完了:", freshData.interactions.length, "件");
 
-    // キャッシュ結果とAPI結果をマージ
-    const allInteractions = [...cachedResults, ...(interactionData.interactions || [])];
+      result = {
+        interactions: freshData.interactions,
+        summary: freshData.summary || "",
+        risk_level: decideRiskLevel(freshData.interactions, freshData.risk_level),
+        recommendations: freshData.recommendations || [],
+        monitoring: freshData.monitoring || [],
+      };
+
+      // ── Step 4: 画面に返す結果をそのまま保存（0件なのにリスクありの矛盾した応答は保存しない）──
+      const contradictory = result.interactions.length === 0 && result.risk_level !== "none";
+      if (redis && !contradictory) {
+        await redis.set(cacheKey, result, { ex: CACHE_TTL });
+        console.log(`[Cache SET] ${normalizedDrugs.length}剤 (${result.interactions.length}件)`);
+      }
+    }
 
     res.json({
       normalized: normalizeData.drugs,
       unrecognized: normalizeData.unrecognized || [],
       mode: mode || "pharmacist",
-      interactions: allInteractions,
-      summary: interactionData.summary || "",
-      risk_level: interactionData.risk_level || (allInteractions.length > 0 ? "moderate" : "none"),
-      recommendations: interactionData.recommendations || [],
-      monitoring: interactionData.monitoring || [],
+      ...result,
     });
 
   } catch (err) {

@@ -155,8 +155,8 @@ test("OCRで画像がなければ400を返す", async () => {
   assert.equal((await post("/api/ocr", {})).status, 400);
 });
 
-// ── 既知の不具合：直したPRで todo を外す ──
-test("キャッシュ利用時も、総合リスクと要約が初回と同じ", { todo: "キャッシュ利用時にrisk_levelがnoneになる" }, async () => {
+// ── キャッシュ ──
+test("キャッシュ利用時も、総合リスクと要約が初回と同じ", async () => {
   pair("ワルファリンカリウム", "ミコナゾール");
   const body = { drugs: ["薬A", "薬B"], mode: "pharmacist" };
   const first = (await post("/api/check", body)).data;
@@ -167,11 +167,75 @@ test("キャッシュ利用時も、総合リスクと要約が初回と同じ",
   assert.equal(second.summary, first.summary);
 });
 
-test("AIが一般名と違う名前で返しても、2回目に相互作用が消えない", { todo: "名前の不一致で0件としてキャッシュされる" }, async () => {
+test("AIが一般名と違う名前で返しても、2回目に相互作用が消えない", async () => {
   pair("ワーファリン", "フロリードゲル");
   const body = { drugs: ["薬A", "薬B"], mode: "public" };
   const first = (await post("/api/check", body)).data;
   const second = (await post("/api/check", body)).data;
   assert.equal(first.interactions.length, 1);
   assert.equal(second.interactions.length, 1);
+});
+
+test("入力順が違っても同じキャッシュを使い、モードが違えば使わない", async () => {
+  pair("ワルファリンカリウム", "ミコナゾール");
+  await post("/api/check", { drugs: ["薬A", "薬B"], mode: "public" });
+  reply.normalize.drugs.reverse();
+  const swapped = (await post("/api/check", { drugs: ["薬B", "薬A"], mode: "public" })).data;
+  assert.equal(calls.interaction, 1);
+  assert.equal(swapped.risk_level, "high");
+  await post("/api/check", { drugs: ["薬B", "薬A"], mode: "pharmacist" });
+  assert.equal(calls.interaction, 2);
+});
+
+test("薬を追加したら、2剤のときの結果を使い回さず調べ直す", async () => {
+  pair("ワルファリンカリウム", "ミコナゾール");
+  await post("/api/check", { drugs: ["薬A", "薬B"], mode: "public" });
+  reply.normalize.drugs.push(drug("薬C", "アセトアミノフェン", "acetaminophen"));
+  const { data } = await post("/api/check", { drugs: ["薬A", "薬B", "薬C"], mode: "public" });
+  assert.equal(calls.interaction, 2);
+  assert.equal(data.interactions.length, 1);
+});
+
+test("旧形式（v1）のキャッシュは使わない", async () => {
+  pair("ワルファリンカリウム", "ミコナゾール");
+  store.set("interaction:v1:public:ミコナゾール__ワルファリンカリウム", JSON.stringify({ interactions: [] }));
+  const { data } = await post("/api/check", { drugs: ["薬A", "薬B"], mode: "public" });
+  assert.equal(data.interactions.length, 1);
+});
+
+// ── 総合リスク ──
+for (const [severities, expected] of [
+  [["contraindicated"], "high"],
+  [["major"], "high"],
+  [["moderate"], "moderate"],
+  [["minor"], "low"],
+  [["minor", "contraindicated", "moderate"], "high"],
+  [["想定外の値"], "moderate"],
+  [["constructor"], "moderate"], // オブジェクトに元からある名前
+  [["__proto__"], "moderate"],
+  [[], "none"],
+]) {
+  test(`総合リスク：[${severities.join(", ")}] は ${expected}`, async () => {
+    pair("ワルファリンカリウム", "ミコナゾール");
+    reply.interaction.interactions = severities.map((severity) => ({ drug_a: "A", drug_b: "B", severity }));
+    reply.interaction.risk_level = "none";
+    const { data } = await post("/api/check", { drugs: ["薬A", "薬B"], mode: "public" });
+    assert.equal(data.risk_level, expected);
+  });
+}
+
+test("相互作用0件なのにAIが高リスクと答えたら、「問題なし」にせず保存もしない", async () => {
+  pair("ワルファリンカリウム", "ミコナゾール");
+  reply.interaction.interactions = [];
+  const { data } = await post("/api/check", { drugs: ["薬A", "薬B"], mode: "public" });
+  assert.equal(data.risk_level, "high");
+  assert.equal(store.size, 0);
+});
+
+test("AIの応答にinteractionsがなければエラーにし、保存しない", async () => {
+  pair("ワルファリンカリウム", "ミコナゾール");
+  delete reply.interaction.interactions;
+  const { status } = await post("/api/check", { drugs: ["薬A", "薬B"], mode: "public" });
+  assert.equal(status, 500);
+  assert.equal(store.size, 0);
 });
